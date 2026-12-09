@@ -32,7 +32,7 @@ Treat both your Web API key and Connect API token as secrets akin to your passwo
 
 ### Get your Web API key
 
-This is very straightforward. It's on your integration account's user control panel. See [here](/getting-started.html#get-your-web-api-key).
+This is very straightforward. It's on your integration account's user control panel. See [here](/getting-started#get-your-web-api-key).
 
 ### Get your Connect API token
 

@@ -1,4 +1,6 @@
-import { defineConfig } from "vitepress";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { type SiteConfig, defineConfig } from "vitepress";
 import llmstxt from "vitepress-plugin-llms";
 import { copyOrDownloadAsMarkdownButtons } from "vitepress-plugin-llms";
 
@@ -11,6 +13,8 @@ export default defineConfig({
   title: "RetroAchievements API",
   description:
     "The official documentation for how to get achievement, user, and game data from RetroAchievements.",
+  cleanUrls: true,
+  buildEnd: failOnHtmlLinks,
 
   vite: {
     plugins: [llmstxt()],
@@ -297,3 +301,28 @@ export default defineConfig({
     },
   },
 });
+
+const htmlPageLink =
+  /href="((?:https:\/\/api-docs\.retroachievements\.org)?\/(?!\/)[^"#?]*\.html)/g;
+
+async function failOnHtmlLinks(siteConfig: SiteConfig) {
+  const problems: string[] = [];
+
+  for (const file of await readdir(siteConfig.outDir, { recursive: true })) {
+    if (!file.endsWith(".html")) continue;
+
+    const html = await readFile(join(siteConfig.outDir, file), "utf8");
+    for (const [, href] of html.matchAll(htmlPageLink)) {
+      problems.push(`  docs/${file.replace(/\.html$/, ".md")}: ${href}`);
+    }
+  }
+
+  if (problems.length > 0) {
+    throw new Error(
+      [
+        "Links to docs pages must not end in .html. Write /getting-started, not /getting-started.html.",
+        ...problems,
+      ].join("\n"),
+    );
+  }
+}

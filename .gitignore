@@ -139,4 +139,8 @@ CLAUDE.local.md
 docs/.vitepress/cache
 docs/.vitepress/dist
 
+# wrangler
+.wrangler/
+worker-configuration.d.ts
+
 .DS_Store
